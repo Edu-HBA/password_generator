@@ -1,5 +1,7 @@
 # Generador de Contraseñas
 
+**Nombre:** Steven Vallejos
+
 ## Objetivo del Programa
 
 Este proyecto consiste en un generador de contraseñas desarrollado en Python que permite crear contraseñas personalizadas y seguras según las necesidades del usuario. El programa solicita al usuario la longitud deseada y los tipos de caracteres a incluir (mayúsculas, minúsculas, números y caracteres especiales), validando todos los parámetros antes de generar la contraseña final.
