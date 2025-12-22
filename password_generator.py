@@ -1,50 +1,101 @@
-import random
+from password_utils import (
+    LENGTH_LIMITS,
+    validate_length,
+    validate_preferences,
+    build_char_list,
+    generate_password
+)
 
-print("=== BIENVENIDO AL GENERADOR DE CONTRASEÑAS ===")
+def request_length():
+    valid_length = False
+    
+    while valid_length == False:
+        length = int(input(f"Ingrese la longitud de la contraseña ({LENGTH_LIMITS[0]}-{LENGTH_LIMITS[1]}): "))
+        
+        if validate_length(length):
+            valid_length = True
+        else:
+            print(f"ERROR: La longitud debe estar entre {LENGTH_LIMITS[0]} y {LENGTH_LIMITS[1]}.\n")
+    
+    return length
 
-confirmed = False
-characters = ""
-password = ""
 
-while confirmed == False:
+def request_preferences():
 
-    length = int(input("Ingrese la longitud de la contraseña (8-32): "))
+    preferences = {
+        "mayusculas": False,
+        "minusculas": False,
+        "numeros": False,
+        "especiales": False
+    }
+    
+    response = input("¿Incluir mayúsculas? (s/n): ").lower()
+    preferences["mayusculas"] = response == "s"
+    
+    response = input("¿Incluir minúsculas? (s/n): ").lower()
+    preferences["minusculas"] = response == "s"
+    
+    response = input("¿Incluir números? (s/n): ").lower()
+    preferences["numeros"] = response == "s"
+    
+    response = input("¿Incluir caracteres especiales? (s/n): ").lower()
+    preferences["especiales"] = response == "s"
+    
+    return preferences
 
-    if length < 8 or length > 32:
-        print("ERROR: La longitud debe estar entre 8 y 32.\n")
-        continue
 
-    mayus = input("¿Incluir mayúsculas? (s/n): ").lower()
-    minus = input("¿Incluir minúsculas? (s/n): ").lower()
-    nums  = input("¿Incluir números? (s/n): ").lower()
-
-    if mayus != "s" and minus != "s" and nums != "s":
-        print("ERROR: Debe seleccionar al menos un tipo de carácter.\n")
-        continue
+def show_summary(length, preferences):
 
     print("\n--- RESUMEN DE PARÁMETROS ---")
-    print("Longitud:", length)
-    print("Mayúsculas:", mayus)
-    print("Minúsculas:", minus)
-    print("Números:", nums)
+    print(f"Longitud: {length}")
+    print("Tipos de caracteres:")
+    
+    descriptions = {
+        "mayusculas": "Mayúsculas",
+        "minusculas": "Minúsculas",
+        "numeros": "Números",
+        "especiales": "Caracteres especiales"
+    }
+    
+    for key, value in preferences.items():
+        if value == True:
+            status = "Sí"
+        else:
+            status = "No"
+        print(f"  - {descriptions[key]}: {status}")
+    
     print("-------------------------------")
 
-    confirm = input("¿Los parámetros son correctos? (s/n): ").lower()
 
-    if confirm == "s":
-        confirmed = True
-    else:
-        print("\nVolviendo a solicitar parámetros...\n")
+# FUNCIÓN PRINCIPAL
+
+def main():
+    print("--- BIENVENIDO AL GENERADOR DE CONTRASEÑAS ---")
+    
+    confirmed = False
+    
+    while not confirmed:
         
-if mayus == "s":
-    characters += "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-if minus == "s":
-    characters += "abcdefghijklmnopqrstuvwxyz"
-if nums == "s":
-    characters += "0123456789"
+        length = request_length()
+        preferences = request_preferences()
+        
+        if not validate_preferences(preferences):
+            print("ERROR: Debe seleccionar al menos un tipo de carácter.\n")
+            continue
+        
+        show_summary(length, preferences)
+        
+        confirm = input("¿Los parámetros son correctos? (s/n): ").lower()
+        if confirm == "s":
+            confirmed = True
+        else:
+            print("\nVolviendo a solicitar parámetros...\n")
+    
+    char_list = build_char_list(preferences)
+    
+    password = generate_password(length, char_list)
+    
+    print("\n=== CONTRASEÑA GENERADA ===")
+    print(password)
 
-for i in range(length):
-    password += random.choice(characters)
-
-print("\n=== CONTRASEÑA GENERADA ===")
-print(password)
+main()
